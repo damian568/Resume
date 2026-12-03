@@ -57,12 +57,21 @@ describe('build.js', () => {
     assert.equal(fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), '<body><h1>Hi</h1></body>');
   });
 
+  test('output uses LF line endings even when the sources use CRLF', () => {
+    const dir = makeTempSite({
+      'index.template.html': '<body>\r\n<!--#include hero-->\r\n</body>\r\n',
+      'partials/hero.html': '<h1>Hi</h1>\r\n<p>Text</p>\r\n',
+    });
+    assert.equal(render(dir), '<body>\n<h1>Hi</h1>\n<p>Text</p>\n</body>\n');
+  });
+
   test('every include in the real template has a partial', () => {
     assert.doesNotThrow(() => render(ROOT));
   });
 
   test('committed index.html is up to date with the partials (run `npm run build`)', () => {
-    const committed = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    // On Windows Git may check index.html out with CRLF; compare content, not line endings.
+    const committed = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n');
     assert.ok(committed === render(ROOT), 'index.html is stale: run `npm run build` and commit the result');
   });
 });

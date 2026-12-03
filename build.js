@@ -10,21 +10,26 @@ const path = require('path');
 const ROOT = __dirname;
 const INCLUDE_PATTERN = /<!--#include\s+([\w-]+)\s*-->/g;
 
+// Line endings are normalised to LF so the output is byte-identical on
+// Windows (CRLF checkouts) and Linux (CI, Vercel).
+const toLF = (text) => text.replace(/\r\n/g, '\n');
+const readText = (file) => toLF(fs.readFileSync(file, 'utf8'));
+
 // Replaces every `<!--#include name -->` in `template` with the contents of
 // partials/name.html (trailing newline trimmed). Throws if a partial is missing.
 function assemble(template, partialsDir = path.join(ROOT, 'partials')) {
-  return template.replace(INCLUDE_PATTERN, (match, name) => {
+  return toLF(template).replace(INCLUDE_PATTERN, (match, name) => {
     const partialPath = path.join(partialsDir, `${name}.html`);
     if (!fs.existsSync(partialPath)) {
       throw new Error(`Missing partial: ${partialPath}`);
     }
-    return fs.readFileSync(partialPath, 'utf8').replace(/\n$/, '');
+    return readText(partialPath).replace(/\n$/, '');
   });
 }
 
 // Builds the page from the template on disk and returns the HTML.
 function render(root = ROOT) {
-  const template = fs.readFileSync(path.join(root, 'index.template.html'), 'utf8');
+  const template = readText(path.join(root, 'index.template.html'));
   return assemble(template, path.join(root, 'partials'));
 }
 
