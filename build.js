@@ -8,15 +8,33 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = __dirname;
-const template = fs.readFileSync(path.join(ROOT, 'index.template.html'), 'utf8');
+const INCLUDE_PATTERN = /<!--#include\s+([\w-]+)\s*-->/g;
 
-const output = template.replace(/<!--#include\s+([\w-]+)\s*-->/g, (match, name) => {
-  const partialPath = path.join(ROOT, 'partials', `${name}.html`);
-  if (!fs.existsSync(partialPath)) {
-    throw new Error(`Missing partial: ${partialPath}`);
-  }
-  return fs.readFileSync(partialPath, 'utf8').replace(/\n$/, '');
-});
+// Replaces every `<!--#include name -->` in `template` with the contents of
+// partials/name.html (trailing newline trimmed). Throws if a partial is missing.
+function assemble(template, partialsDir = path.join(ROOT, 'partials')) {
+  return template.replace(INCLUDE_PATTERN, (match, name) => {
+    const partialPath = path.join(partialsDir, `${name}.html`);
+    if (!fs.existsSync(partialPath)) {
+      throw new Error(`Missing partial: ${partialPath}`);
+    }
+    return fs.readFileSync(partialPath, 'utf8').replace(/\n$/, '');
+  });
+}
 
-fs.writeFileSync(path.join(ROOT, 'index.html'), output);
-console.log('Built index.html');
+// Builds the page from the template on disk and returns the HTML.
+function render(root = ROOT) {
+  const template = fs.readFileSync(path.join(root, 'index.template.html'), 'utf8');
+  return assemble(template, path.join(root, 'partials'));
+}
+
+function build(root = ROOT) {
+  fs.writeFileSync(path.join(root, 'index.html'), render(root));
+}
+
+module.exports = { assemble, render, build };
+
+if (require.main === module) {
+  build();
+  console.log('Built index.html');
+}
