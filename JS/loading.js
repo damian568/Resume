@@ -16,13 +16,17 @@ function animate() {
     text.classList.add('add');
 
     setTimeout(() => {
+      // Zoom the loader away; the page fades in once it has gone.
+      loadingDiv.classList.add('done');
       loadingDiv.style.opacity = 0;
-      document.body.classList.remove('loading');
 
       setTimeout(() => {
         loadingDiv.style.display = 'none';
+        document.body.classList.remove('loading');
         document.querySelector('#container').style.opacity = 1;
         document.querySelector('#footer').style.opacity = 1;
+        // Lets the entrance animations (JS/effects.js) start in sync.
+        document.dispatchEvent(new Event('site:loaded'));
       }, 800);
     }, 400);
   }
