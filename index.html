@@ -21,9 +21,19 @@
     <link href="CSS/footer.css" rel="stylesheet" />
     <link href="CSS/btn-back-top.css" rel="stylesheet" />
     <link href="CSS/responsive.css" rel="stylesheet" />
+    <link href="CSS/effects-3d.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   </head>
   <body class="loading">
         <div class="div-loading">
+      <div class="loader-cube" aria-hidden="true">
+        <span class="face face-front">DT</span>
+        <span class="face face-back">&lt;/&gt;</span>
+        <span class="face face-right">{ }</span>
+        <span class="face face-left">DT</span>
+        <span class="face face-top"></span>
+        <span class="face face-bottom"></span>
+      </div>
       <div class="text">Loading...</div>
       <label class="percent">0%</label>
       <div class="progress-bar">
@@ -115,8 +125,12 @@
                 <span class="blob blob-teal"></span>
                 <span class="blob blob-purple"></span>
                 <span class="dot-grid"></span>
-                <div class="showcase-photo">
-                  <img src="Image-Main Page/profile.jpg" alt="Damyan Tsvetkov" />
+                <div class="photo-stage">
+                  <span class="orbit orbit-1" aria-hidden="true"></span>
+                  <span class="orbit orbit-2" aria-hidden="true"></span>
+                  <div class="showcase-photo">
+                    <img src="Image-Main Page/profile.jpg" alt="Damyan Tsvetkov" />
+                  </div>
                 </div>
                 <div class="showcase-quote">
                   <span class="quote-mark">&ldquo;</span>
@@ -1151,5 +1165,7 @@
     <script src="JS/contact.js"></script>
     <script src="JS/contact-height-sync.js"></script>
     <script src="JS/projects-filter.js"></script>
+    <script src="JS/effects.js"></script>
+    <script type="module" src="JS/scene-3d.js"></script>
   </body>
 </html>
